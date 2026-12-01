@@ -24,7 +24,7 @@ def domain(settings):
     n = settings['variables']['n']
 
     # Create domain array
-    domain = np.linspace(x0,xn,int(n+1))
+    domain = np.linspace(x0,xn,int(n))
 
     return domain
 
@@ -47,7 +47,7 @@ def thin_wall_eq(settings):
     X = settings['variables']['b'] # Arbitrary source boundary value
 
     # Redefine domain as difference between x and boundary source value
-    s = x - np.full(n+1, X)
+    s = x - np.full(n, X)
 
     # User must formulate analytical equation HERE rather than in config file
 
@@ -86,7 +86,7 @@ def quadratic_eq(settings):
     X = settings['variables']['b'] # Arbitrary source boundary value
 
     # Redefine domain as difference between x and boundary source value
-    s = x - np.full(n+1, X)
+    s = x - np.full(n, X)
 
     # User must formulate analytical equation HERE rather than in config file
 

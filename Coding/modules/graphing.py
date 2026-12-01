@@ -22,30 +22,31 @@ def plot_sols(settings, ana_sol, num_sol, title):
     Outputs:
         fig: Pyplot figure
     '''
-    fig = plt.figure()
-    ax = fig.add_subplot(111)
-    ax.set_title(title)
-    ax.set_xlabel(settings['graph_settings']['xlabel'])
-    ax.set_ylabel(settings['graph_settings']['ylabel'])
-
     n = settings['variables']['n']
 
+    fig, ax = plt.subplots(nrows=2, ncols=1)
+    fig.subplots_adjust(hspace=0.5)
+
     # Plot numerical and analytical solution
-    ax.plot(num_sol['domain'], num_sol['solution'], label = f'Numerical solution (n = {n})')
-    ax.plot(ana_sol['domain'], ana_sol['solution'], label = 'Analytical solution')
+    ax[0].plot(num_sol['domain'], num_sol['solution'], label = f'Numerical solution (n = {n})')
+    ax[0].plot(ana_sol['domain'], ana_sol['solution'], label = 'Analytical solution')
+
+    ax[0].set_title(title)
+    ax[0].set_xlabel(settings['graph_settings']['xlabel'])
+    ax[0].set_ylabel(settings['graph_settings']['ylabel'])
+
 
     # Plot vertical line indicating arbitrary source boundary position
-    plt.axvline(settings['variables']['b'], color = 'r', linestyle = '--')
+    ax[0].axvline(settings['variables']['b'], color = 'r', linestyle = '--')
 
-    ax.legend(loc = 'upper left')
+    ax[0].legend(loc = 'upper left')
 
 
-    ax2 = fig.add_subplot(211)
     error = np.abs(ana_sol['solution'] - num_sol['solution']) / num_sol['solution']
 
 
-    ax.set_title("% Error plot wrt numerical solution")
-    ax2.plot(num_sol['domain'], error)
+    ax[1].set_title("% Error plot wrt numerical solution")
+    ax[1].plot(num_sol['domain'], error)
 
 
     plt.show()
