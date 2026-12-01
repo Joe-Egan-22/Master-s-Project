@@ -10,13 +10,20 @@ def main():
     # Perform variable check
     variable_check.check_n(settings)
 
-    # Solutions
-    fd_sol_tw = fd_solver.solve(settings) # Numerical solution and corresponding domain
-    nr_sol_tw = nr_solver.combine(settings, do_tot=False)
+    # Solutions and domains returned as dictionaries
+
+    # Thin-wall with finite diff and NR
+    fd_sol_tw = fd_solver.solve(settings) 
+    nr_sol_tw = nr_solver.combine(settings, do_tot=True)
+
+    # Quadratic with finite difference
     fd_sol_quad = fd_solver.quad_correct(settings)
+
+    # Soft boundary investiation compared to thin-wall ana.
     nr_sol_soft = nr_solver.combine(settings, do_tot=False)
-    ana_sols = analytical.collect_sols(settings) # Analytical solution and corresponding domain
-    
+
+    # Analytical solutions and corresponding domains
+    ana_sols = analytical.collect_sols(settings)
 
     # Plot numerical and analytical solution
     if settings['selection']['FD_TW'] == True:

@@ -56,7 +56,7 @@ B_coeffs = {
     'hs': 0,              # For constant term propto Heaviside function
     'linear': 0,            # For linear term
     'quadratic':0,          # For quadratic term
-    'y0': 0.01,               # Fixed initial value
+    'y0': 1e-9,               # Fixed initial value
     'yb': 1/np.sqrt(50),    # Fixed field boundary value
     'yn': 1 - np.exp(-np.sqrt(2)*variables['xn'])     # Fixed final value (use if applicable)
 }

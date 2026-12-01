@@ -20,13 +20,14 @@ def Fn_ext(x,y,n):
     '''
 
     X = np.full(int(n), 5)
-    s = x - X
+    s = X - x
     w = 1
+    hard = (25*np.heaviside(s, 0) - 1)
     soft = (5/2 * 1/2 * (1-np.tanh(s/W)) - 1)
     h = (x[-1] - x[0]) / (n-1)
     ypp = (y[2:] - 2*y[1:-1] + y[:-2]) / h**2
     yp = (y[2:] - y[:-2]) / h
-    return ypp + (2/x[1:-1])*yp - soft[1:-1]*y[1:-1] - (y[1:-1])**3
+    return ypp + (2/x[1:-1])*yp - hard[1:-1]*y[1:-1] - (y[1:-1])**3
 
 def Fn_int(x,y,n):
     '''
@@ -34,12 +35,14 @@ def Fn_int(x,y,n):
     '''
 
     X = np.full(int(n), 5)
-    s = x - X
-    soft = (5/2 * 1/2 * (1-np.tanh(s/W)) - 1)    
+    s = X - x
+    soft = (5/2 * 1/2 * (1-np.tanh(s/W)) - 1)
+    hard = (25*np.heaviside(s, 0) - 1)
+    
     h = (x[-1] - x[0]) / (n-1)
     ypp = (y[2:] - 2*y[1:-1] + y[:-2]) / h**2
     yp = (y[2:] - y[:-2]) / h
-    return ypp + (2/x[1:-1])*yp - soft[1:-1]*y[1:-1] - (y[1:-1])**3
+    return ypp + (2/x[1:-1])*yp - hard[1:-1]*y[1:-1] - (y[1:-1])**3
 
 
 def get_domain(x0, xn, n):
@@ -74,9 +77,14 @@ def nr_solve(settings, domain, lims, J, ext, tot):
     # Define domain
     x = domain
 
-    # Define other
-    yg = np.linspace(lims[0], lims[1], int(n/2))
-    yn = yg.copy()
+    # Define guess and next iteration
+    if tot == True:
+        yg = np.linspace(lims[0], lims[1], int(n))
+        yn = yg.copy()
+
+    else:
+        yg = np.linspace(lims[0], lims[1], int(n/2))
+        yn = yg.copy()
 
     # Iterative NR method
     for i in range(settings['NR_coeffs']['N_max']):
@@ -84,8 +92,6 @@ def nr_solve(settings, domain, lims, J, ext, tot):
             Fy = Fn_ext(x,yg,n/2)
 
         elif tot == True:
-            yg = np.linspace(lims[0], lims[1], int(n))
-            yn = yg.copy()
             Fy = Fn_tot(x,yg,n)
         
         else:
@@ -111,13 +117,14 @@ def Fn_tot(x, y, n):
     '''
 
     X = np.full(int(n), 5)
-    s = x - X
+    s = X - x
     w = 1
     soft = (5/2 * 1/2 * (1-np.tanh(s/W)) - 1)
+    hard = (25*np.heaviside(s, 0) - 1)
     h = (x[-1] - x[0]) / (n-1)
     ypp = (y[2:] - 2*y[1:-1] + y[:-2]) / h**2
     yp = (y[2:] - y[:-2]) / h
-    return ypp + (2/x[1:-1])*yp - soft[1:-1]*y[1:-1] - (y[1:-1])**3
+    return ypp + (2/x[1:-1])*yp - hard[1:-1]*y[1:-1] - (y[1:-1])**3
 
 def combine(settings, do_tot):
     '''
@@ -156,3 +163,26 @@ def combine(settings, do_tot):
         nr_sol = {'domain': dom, 'solution':sol, 'width': W}
 
     return nr_sol
+
+
+'''
+Spare code to produce a plot of the NR SOLUTION OF SPHERICALLY SYMMETRIC CASE ONLY
+
+from config import settings
+
+nr_sol = combine(settings, False)
+
+dom = nr_sol['domain']
+sol = nr_sol['solution']
+
+import matplotlib.pyplot as plt
+
+plt.plot(dom, sol)
+plt.title("Newton-Raphson Solution for spherical symmetron")
+plt.xlabel("x")
+plt.ylabel(r"$\chi$")
+plt.axvline(5, color = 'red', linestyle = '--', label = "Source boundary")
+plt.legend()
+plt.grid()
+plt.show()
+'''
