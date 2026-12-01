@@ -16,8 +16,9 @@ import numpy as np
 solver_selection = {
     'FD_TW': False, # Variable determining if finite difference displayed alongside analytical solution for thin wall
     'NR_TW': False, # Variable determining if Newton Raphson displayed alongside analytical solution for thin wall
-    'FD_Quad': True, # Variable determining if finite difference displayed alongside analytical solution for quadratic
-    'NR_Soft': False # Variable determining if Newton Raphson displayed alongside analytical solution for thin wall
+    'FD_Quad': False, # Variable determining if finite difference displayed alongside analytical solution for quadratic
+    'NR_Soft': False, # Variable determining if soft-boundary Newton Raphson displayed alongside analytical solution for thin wall
+    'NR_Quad': True # Variable determining if Newton Raphson displayed alongside analytical solution for quadratic approx.
 }
 
 # Dictionary containing desired labels for plots

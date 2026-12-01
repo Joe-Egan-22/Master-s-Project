@@ -12,9 +12,11 @@ def main():
 
     # Solutions and domains returned as dictionaries
 
+    # This is the current best solution, found with NR on full spherically symmetric case
+    true_sol = nr_solver.combine(settings, do_tot=True) 
+
     # Thin-wall with finite diff and NR
     fd_sol_tw = fd_solver.solve(settings) 
-    nr_sol_tw = nr_solver.combine(settings, do_tot=True)
 
     # Quadratic with finite difference
     fd_sol_quad = fd_solver.quad_correct(settings)
@@ -30,7 +32,7 @@ def main():
         graphing.plot_sols(settings, ana_sols['Thin_Wall'], fd_sol_tw, "Comparing Thin-Wall Approximation with Finite Difference")
 
     if settings['selection']['NR_TW'] == True:
-        graphing.plot_sols(settings, ana_sols['Thin_Wall'], nr_sol_tw, "Comparing Thin-Wall Approximation with Newton Raphson")
+        graphing.plot_sols(settings, ana_sols['Thin_Wall'], true_sol, "Comparing Thin-Wall Approximation with Newton Raphson")
 
     if settings['selection']['FD_Quad'] == True:
         graphing.plot_sols(settings, ana_sols['Quadratic'], fd_sol_quad, "Comparing Quadratic Approximation with Finite Difference")
@@ -38,7 +40,10 @@ def main():
     if settings['selection']['NR_Soft'] == True:
         graphing.plot_sols(settings, ana_sols['Thin_Wall'], nr_sol_soft, f"Testing Soft Boundary (width {nr_sol_soft['width']}) Against Thin Wall with NR")
 
+    if settings['selection']['NR_Quad'] == True:
+        graphing.plot_sols(settings, ana_sols['Quadratic'], true_sol, f"Comparing Quadratic Approximation with Newton Raphson")
     
+
     return None
 
 

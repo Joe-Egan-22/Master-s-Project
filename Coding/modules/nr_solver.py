@@ -44,7 +44,6 @@ def Fn_int(x,y,n):
     yp = (y[2:] - y[:-2]) / h
     return ypp + (2/x[1:-1])*yp - hard[1:-1]*y[1:-1] - (y[1:-1])**3
 
-
 def get_domain(x0, xn, n):
     '''
     Gets the domain for the problem

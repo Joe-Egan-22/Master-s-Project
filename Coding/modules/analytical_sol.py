@@ -21,7 +21,7 @@ def domain(settings):
     # Extract coefficients from dictionary
     x0 = settings['variables']['x0']
     xn = settings['variables']['xn']
-    n = settings['variables']['n']+1
+    n = settings['variables']['n']
 
     # Create domain array
     domain = np.linspace(x0,xn,int(n))
@@ -40,7 +40,7 @@ def thin_wall_eq(settings):
         ana_sol: NumPy array
     '''
     # Extract n
-    n = settings['variables']['n']+1
+    n = settings['variables']['n']
 
     # Define domain
     x = domain(settings)
@@ -79,7 +79,7 @@ def quadratic_eq(settings):
     '''
 
     # Extract n
-    n = settings['variables']['n'] + 1
+    n = settings['variables']['n']
 
     # Define domain
     x = domain(settings)

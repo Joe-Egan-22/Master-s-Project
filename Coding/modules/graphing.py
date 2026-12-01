@@ -42,10 +42,10 @@ def plot_sols(settings, ana_sol, num_sol, title):
     ax[0].legend(loc = 'upper left')
 
 
-    error = np.abs(ana_sol['solution'] - num_sol['solution']) / num_sol['solution']
+    error = np.abs(ana_sol['solution'] - num_sol['solution'])
 
 
-    ax[1].set_title("% Error plot wrt numerical solution")
+    ax[1].set_title("Deviation w.r.t numerical solution")
     ax[1].plot(num_sol['domain'], error)
 
 
