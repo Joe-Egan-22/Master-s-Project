@@ -12,7 +12,7 @@ import autograd as gr
 import numpy as np
 import matplotlib.pyplot as plt
 
-W = 1
+W = 1000
 
 def bounds(settings, rel_dom):
     '''
@@ -43,28 +43,6 @@ def Fn(x, y, n, bound):
     h = (x[-1] - x[0]) / (n-1)
     ypp = (y[2:] - 2*y[1:-1] + y[:-2]) / h**2
     yp = (y[2:] - y[:-2]) / h
-    return ypp + (2/x[1:-1])*yp - np.array(bound)[1:-1]*y[1:-1] - (y[1:-1])**3
-
-def Fn_ext(x,y,n, bound):
-    '''
-    Calculates the Fn function for Newton-Raphson
-    '''
-
-    
-    h = (x[-1] - x[0]) / (n-1)
-    ypp = (y[2:] - 2*y[1:-1] + y[:-2]) / h**2
-    yp = (y[2:] - y[:-2]) / h
-    return ypp + (2/x[1:-1])*yp - bound[1:-1]*y[1:-1] - (y[1:-1])**3
-
-def Fn_int(x,y,n, bound):
-    '''
-    Calculates the Fn function for Newton-Raphson
-    '''
-
-    
-    h = (x[-1] - x[0]) / (n-1)
-    ypp = (y[2:] - 2*y[1:-1] + y[:-2]) / h**2
-    yp = (y[2:] - y[:-2]) / h
     return ypp + (2/x[1:-1])*yp - bound[1:-1]*y[1:-1] - (y[1:-1])**3
 
 def get_domain(x0, xn, n):
@@ -82,7 +60,7 @@ def get_domain(x0, xn, n):
 
     return x
 
-def nr_solve(settings, domain, lims, J, ext, tot, b_soft):
+def nr_solve(settings, b_soft):
     '''
     Solves Newton-Raphson problem, outputs solution
     and domain
@@ -93,54 +71,40 @@ def nr_solve(settings, domain, lims, J, ext, tot, b_soft):
     Outputs:
 
     '''
-    # Get n
+    # Get n, x0, xn
     n = settings['variables']['n']
+    x0 = settings['variables']['x0']
+    xn = settings['variables']['xn']
+
+    lims = (settings['B_coeffs']['y0'], settings['B_coeffs']['yn'])
+
     
     # Define domain and a relative domain
-    x = domain
-    if tot == True:
-        X = np.full(int(n), settings['variables']['b'])
-    else:
-        X = np.full(int(n/2), settings['variables']['b'])
+    x = get_domain(x0, xn, n)
+    X = np.full(int(n), settings['variables']['b'])
     x_rel = x - X
-
     
     # Get boundaries
     boundaries = bounds(settings, x_rel)
     hard = boundaries['hard']
     soft = boundaries['soft']
 
+    if b_soft == True:
+        J = gr.jacobian(lambda y: Fn(x, y, n, soft))
+    else:
+        J = gr.jacobian(lambda y: Fn(x, y, n, hard))
 
     # Define guess and next iteration
-    if tot == True:
-        yg = np.linspace(lims[0], lims[1], int(n))
-        yn = yg.copy()
+    yg = np.linspace(lims[0], lims[1], int(n))
+    yn = yg.copy()
 
-    else:
-        yg = np.linspace(lims[0], lims[1], int(n/2))
-        yn = yg.copy()
 
     # Iterative NR method
     for i in range(settings['NR_coeffs']['N_max']):
-        if ext == True:
-            if b_soft == True:
-                Fy = Fn(x,yg,n/2, soft)
-            else:
-                Fy = Fn(x,yg,n/2, hard)
-
-
-        elif tot == True:
-            if b_soft == True:
-                Fy = Fn(x,yg,n, soft)
-            else:
-                Fy = Fn(x, yg, n, hard)
-        
+        if b_soft == True:
+            Fy = Fn(x,yg,n, soft)
         else:
-            if b_soft == True:
-                Fy = Fn(x,yg,n/2, soft)
-            else:
-                Fy = Fn(x,yg,n/2, hard)
-
+            Fy = Fn(x,yg,n, hard)
         
         Jy = J(yg)
 
@@ -154,45 +118,8 @@ def nr_solve(settings, domain, lims, J, ext, tot, b_soft):
 
     sol = yn
 
-    return sol
+    nr_sol = {'domain': x, 'solution':sol, 'width': W}
 
-def combine(settings, do_tot, soft):
-    '''
-    Combines interior and exterior solutions for Newton Raphson and returns full solution
-
-    Arguments:
-
-    Outputs:
-    '''
-    n = settings['variables']['n']
-    # Define a Jacobian function
-
-    dom_in = get_domain(settings['variables']['x0'], settings['variables']['b'], n/2)
-    J_int = gr.jacobian(lambda y: Fn(dom_in, y, n/2, soft))
-    lim_in = (settings['B_coeffs']['y0'], settings['B_coeffs']['yb'])
-
-    dom_out = get_domain(settings['variables']['b'], settings['variables']['xn'], n/2)
-    J_ext = gr.jacobian(lambda y: Fn(dom_out, y, n/2, soft))
-    lim_out = (settings['B_coeffs']['yb'], settings['B_coeffs']['yn'])
-
-
-    interior = nr_solve(settings, dom_in, lim_in, J_int, ext=False, tot=False, b_soft = soft)
-    exterior = nr_solve(settings, dom_out, lim_out, J_ext, ext=True, tot=False, b_soft = soft)
-    sol = np.concatenate((interior, exterior))
-
-    
-    if do_tot == True:
-        dom = get_domain(settings['variables']['x0'], settings['variables']['xn'], n)
-        J_tot = gr.jacobian(lambda y: Fn(dom, y, n, soft))
-        lim_tot = (settings['B_coeffs']['y0'], settings['B_coeffs']['yn'])
-        total = nr_solve(settings, dom, lim_tot, J_tot, ext=False, tot=True, b_soft = soft)
-
-        nr_sol = {'domain': dom, 'solution': total, 'width': W}
-
-    else:
-        dom = np.concatenate((dom_in, dom_out))
-
-        nr_sol = {'domain': dom, 'solution':sol, 'width': W}
 
     return nr_sol
 

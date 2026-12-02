@@ -13,7 +13,7 @@ def main():
     # Solutions and domains returned as dictionaries
 
     # This is the current best solution, found with NR on full spherically symmetric case
-    true_sol = nr_solver.combine(settings, do_tot=True, soft=False) 
+    true_sol = nr_solver.nr_solve(settings, b_soft=False) 
 
     # Thin-wall with finite diff and NR
     fd_sol_tw = fd_solver.solve(settings) 
@@ -22,7 +22,7 @@ def main():
     fd_sol_quad = fd_solver.quad_correct(settings)
 
     # Soft boundary investiation compared to thin-wall ana.
-    nr_sol_soft = nr_solver.combine(settings, do_tot=True, soft=True)
+    nr_sol_soft = nr_solver.nr_solve(settings, b_soft=True)
 
     # Analytical solutions and corresponding domains
     ana_sols = analytical.collect_sols(settings)
