@@ -149,16 +149,18 @@ def combine(settings, do_tot):
     exterior = nr_solve(settings, dom_out, lim_out, J_ext, ext=True, tot=False)
     sol = np.concatenate((interior, exterior))
 
-    dom = np.concatenate((dom_in, dom_out))
-    J_tot = gr.jacobian(lambda y: Fn_tot(dom, y, n))
-    lim_tot = (settings['B_coeffs']['y0'], settings['B_coeffs']['yn'])
-
-    total = nr_solve(settings, dom, lim_tot, J_tot, ext=False, tot=True)
-
+    
     if do_tot == True:
+        dom = get_domain(settings['variables']['x0'], settings['variables']['xn'], n)
+        J_tot = gr.jacobian(lambda y: Fn_tot(dom, y, n))
+        lim_tot = (settings['B_coeffs']['y0'], settings['B_coeffs']['yn'])
+        total = nr_solve(settings, dom, lim_tot, J_tot, ext=False, tot=True)
+
         nr_sol = {'domain': dom, 'solution': total, 'width': W}
 
     else:
+        dom = np.concatenate((dom_in, dom_out))
+
         nr_sol = {'domain': dom, 'solution':sol, 'width': W}
 
     return nr_sol

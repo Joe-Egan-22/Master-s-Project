@@ -44,7 +44,7 @@ def main():
         graphing.plot_sols(settings, ana_sols['Quadratic'], true_sol, f"Comparing Quadratic Approximation with Newton Raphson")
     
 
-    return None
+    return true_sol
 
 
 if __name__ == '__main__':
