@@ -17,8 +17,8 @@ solver_selection = {
     'FD_TW': False, # Variable determining if finite difference displayed alongside analytical solution for thin wall
     'NR_TW': False, # Variable determining if Newton Raphson displayed alongside analytical solution for thin wall
     'FD_Quad': False, # Variable determining if finite difference displayed alongside analytical solution for quadratic
-    'NR_Soft': False, # Variable determining if soft-boundary Newton Raphson displayed alongside analytical solution for thin wall
-    'NR_Quad': True # Variable determining if Newton Raphson displayed alongside analytical solution for quadratic approx.
+    'NR_Soft': True, # Variable determining if soft-boundary Newton Raphson displayed alongside hard-boundary Newton-Raphson
+    'NR_Quad': False # Variable determining if Newton Raphson displayed alongside analytical solution for quadratic approx.
 }
 
 # Dictionary containing desired labels for plots
@@ -33,7 +33,8 @@ variables = {
     'n': 100,    # Number of divisions
     'x0': 1e-9,    # Starting point,     
     'xn': 10,     # End point
-    'e': 1e-9   # Arbitrarily small division
+    'e': 1e-9,   # Arbitrarily small division
+    'rho': 25 # Density parameter
 }
 
 variables['b'] = (variables['xn'] - variables['x0'])/2 # Source boundary location

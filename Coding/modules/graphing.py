@@ -27,13 +27,20 @@ def plot_sols(settings, ana_sol, num_sol, title):
     fig, ax = plt.subplots(nrows=2, ncols=1)
     fig.subplots_adjust(hspace=0.5)
 
-    # Plot numerical and analytical solution
-    ax[0].plot(num_sol['domain'], num_sol['solution'], label = f'Numerical solution (n = {n})')
-    ax[0].plot(ana_sol['domain'], ana_sol['solution'], label = 'Analytical solution')
-
     ax[0].set_title(title)
     ax[0].set_xlabel(settings['graph_settings']['xlabel'])
     ax[0].set_ylabel(settings['graph_settings']['ylabel'])
+
+    # Plot numerical and analytical solution
+    if settings['selection']['NR_Soft'] == True:
+        ax[0].plot(num_sol['domain'], num_sol['solution'], label = 'Hard boundary')
+        ax[0].plot(ana_sol['domain'], ana_sol['solution'], label = 'Soft boundary')
+
+    else:
+        ax[0].plot(num_sol['domain'], num_sol['solution'], label = f'Numerical solution (n = {n})')
+        ax[0].plot(ana_sol['domain'], ana_sol['solution'], label = 'Analytical solution')
+
+
 
 
     # Plot vertical line indicating arbitrary source boundary position
@@ -42,7 +49,7 @@ def plot_sols(settings, ana_sol, num_sol, title):
     ax[0].legend(loc = 'upper left')
 
 
-    error = np.abs(ana_sol['solution'] - num_sol['solution'])
+    error = (num_sol['solution'] - ana_sol['solution'])
 
 
     ax[1].set_title("Deviation w.r.t numerical solution")
