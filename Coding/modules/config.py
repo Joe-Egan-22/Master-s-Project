@@ -15,9 +15,10 @@ import numpy as np
 # Selection of solver(s) to output
 solver_selection = {
     'FD_TW': False, # Variable determining if finite difference displayed alongside analytical solution for thin wall
-    'NR_TW': True, # Variable determining if Newton Raphson displayed alongside analytical solution for thin wall
+    'NR_TW': False, # Variable determining if Newton Raphson displayed alongside analytical solution for thin wall
     'FD_Quad': False, # Variable determining if finite difference displayed alongside analytical solution for quadratic
-    'NR_Soft': False # Variable determining if Newton Raphson displayed alongside analytical solution for thin wall
+    'NR_Soft': False, # Variable determining if soft-boundary Newton Raphson displayed alongside analytical solution for thin wall
+    'NR_Quad': True # Variable determining if Newton Raphson displayed alongside analytical solution for quadratic approx.
 }
 
 # Dictionary containing desired labels for plots
@@ -56,7 +57,7 @@ B_coeffs = {
     'hs': 0,              # For constant term propto Heaviside function
     'linear': 0,            # For linear term
     'quadratic':0,          # For quadratic term
-    'y0': 0.01,               # Fixed initial value
+    'y0': 1e-9,               # Fixed initial value
     'yb': 1/np.sqrt(50),    # Fixed field boundary value
     'yn': 1 - np.exp(-np.sqrt(2)*variables['xn'])     # Fixed final value (use if applicable)
 }
